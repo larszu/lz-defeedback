@@ -14,7 +14,7 @@ Stand 2026-12-16 · erzeugt aus Issues, PRs, Doku, git log, Memory (keine Chats)
 - JUCE 8.0.12 als Submodul, Build per CMake und Ninja (Memory; CMakeLists.txt).
 - Grundsatz: komplett eigene Entwicklung, nichts aus dem kommerziellen Vorbild übernehmen (keine Gewichte, Architektur, kein dekompilierter Code); das Original wurde nur statisch untersucht, um "echte KI oder Fake" zu klären (docs/ROADMAP.md Abschnitt 3; Memory; Nutzer).
 - Falls später ein neuronales Netz kommt: Notch-Bank bleibt im Signalweg, Netz ersetzt nur die handgesetzten Schwellen, kleines Modell (< 20k Parameter), handgeschriebene Inferenz (docs/ROADMAP.md, Vorschlag, KI-Entwurf).
-- 2026-11-17: Release-Workflow per annotiertem v-Tag, macOS Universal (VST3, AU, App, ad-hoc signiert, auval) und Windows x64; ZIPs am Release (4dc129 genauer: 4db265e; Memory).
+- 2026-11-17: Release-Workflow per annotiertem v-Tag, macOS Universal (VST3, AU, App, ad-hoc signiert, auval) und Windows x64; ZIPs am Release (4db265e; Memory).
 - 2026-11-17: `M_PI` durch `lzdf::kPi` ersetzt wegen MSVC (4a9df8a; Memory).
 - Dokumentation auf Deutsch (README, docs).
 
@@ -54,6 +54,6 @@ Stand 2026-12-16 · erzeugt aus Issues, PRs, Doku, git log, Memory (keine Chats)
 - Leeres Release v0.0.1 aufräumen (Memory; Beleg Releases).
 
 ## Widersprüche Doku/Code
-- README verlinkt "docs/INSTALL.md"; RELEASE_NOTES verweist auf "LIESMICH.md im Archiv": prüfbar nur über das Release-ZIP, im Repo nicht vorhanden (docs/RELEASE_NOTES.md).
+- Kein Widerspruch: `LIESMICH.md` im Archiv ist eine Kopie von docs/INSTALL.md (release.yml).
 - Memory (2026-10-11) beschreibt das Repo als privat; inzwischen öffentlich (gh repo view).
 - README (Funktionsweise) und ROADMAP gleichen sich; keine weiteren Abweichungen gefunden.
