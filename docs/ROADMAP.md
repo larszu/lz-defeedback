@@ -8,6 +8,7 @@ Stand: 17.11.2026 – Version 0.1.0 (Regelbasierte Erkennung, nur simuliert gepr
 - JUCE-Plugin (VST3, AU, Standalone) mit Spektrum und Filteranzeige, feste Filter im Projekt gespeichert
 - `tests/sim_test.cpp`: geschlossene Rückkopplungsschleife bei 11,025 / 48 / 96 / 192 kHz, Musik- und Gesangs-Fehlalarmtests, läuft sauber unter ASan/UBSan
 - `auval` ohne Warnung bestanden
+- Standalone-Rack (#1): Kette je Kanal, hostbare VST3/AU, Pegelanzeige mit Übersteuerungsmarke, Schnappschüsse mit Überblendung, MIDI-Programmwechsel und OSC, Rack-Datei – Logik in `tests/rack_test.cpp` geprüft, Oberfläche und Audioweg noch nicht an Hardware ([docs/RACK.md](RACK.md))
 
 ## 1. Test an echter Anlage (höchste Priorität)
 
@@ -18,6 +19,8 @@ Bisher ist nichts an Mikrofon und PA geprüft.
 - [ ] Live: Sprache, Gesang, Instrumente – Fehlauslösungen notieren (Frequenz, Quelle)
 - [ ] Reaktionszeit und Klangverfärbung bei Max. Tiefe −24 dB und Breite 1/10 okt beurteilen
 - [ ] Aufnahmen (Mikrofonsignal, 48 kHz WAV) von echten Rückkopplungen **und** von unkritischem Material sichern → Trainings- und Testdaten für Abschnitt 3
+- [ ] Rack am Interface: Ein- und Ausgänge zuordnen, Puffer 64–128, Umschalten der Schnappschüsse im Betrieb, Programmwechsel vom Pult, OSC von Companion
+- [ ] Rack mit fremden Plugins in der Kette: Latenzmeldung, CPU-Last, Verhalten beim Umbauen der Kette
 
 ## 2. Windows-Build und Release
 
@@ -52,13 +55,20 @@ Schritte:
 - [ ] Optional: Frequenzverschiebung (wenige Hz) als zusätzliche Stabilitätsreserve, abschaltbar
 - [ ] Mehrkanal-Variante (je Kanal eigene Erkennung) für Monitorwege
 
-## 5. Oberfläche
+## 5. Rack
+
+- [ ] Stereo-Züge in der Oberfläche anlegen (im Kern bereits zwei Kanäle je Zug)
+- [ ] Glieder per Maus umsortieren
+- [ ] Latenzausgleich zwischen Zügen mit unterschiedlich langen Ketten
+- [ ] Kette umbauen, ohne dass ein Block Stille entsteht (derzeit sperrt der Umbau den Audioweg)
+
+## 6. Oberfläche
 
 - [ ] Public Sans als eingebettete Schrift (Marken-Typo, lokal ausgeliefert)
 - [ ] Filterliste mit Einzel-Löschen/-Fixieren per Klick auf die Marke im Spektrum
 - [ ] Hell-Modus prüfen (lzm-web: Werkzeug-Modus)
 - [ ] Tooltips aktivieren (TooltipWindow fehlt noch)
 
-## 6. Lizenz
+## 7. Lizenz
 
 - JUCE 8: AGPLv3 oder kommerzielle Lizenz. Vor einer Weitergabe oder einem Verkauf der Binärdateien klären.

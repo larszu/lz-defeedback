@@ -6,7 +6,20 @@ LZ Defeedback findet Rückkopplungen und setzt schmale Kerbfilter (Notches) gena
 
 ## Download
 
-Fertige Dateien für macOS (Universal) und Windows (x64) hängen am jeweiligen [Release](https://github.com/larszu/lz-defeedback/releases/latest): VST3, AU (nur Mac) und Standalone. Installation: [docs/INSTALL.md](docs/INSTALL.md).
+Fertige Dateien für macOS (Universal) und Windows (x64) hängen am jeweiligen [Release](https://github.com/larszu/lz-defeedback/releases/latest): VST3, AU (nur Mac), Standalone und das Rack. Installation: [docs/INSTALL.md](docs/INSTALL.md).
+
+## Standalone-Rack
+
+Für Live-Ton reicht ein einzelnes Plugin selten: gebraucht wird eine **Kette je Kanal, die sich umschalten lässt**. Dafür gibt es das **LZ Defeedback Rack** – eine eigenständige App, die ohne fremdes Wirtsprogramm auskommt:
+
+- mehrere Kanalzüge, je Zug eine Kette aus Gliedern, LZ Defeedback als erstes
+- weitere VST3/AU einhängbar, jedes Glied überbrückbar
+- Ein- und Ausgang direkt über das Audiointerface, Gesamtlatenz sichtbar
+- Pegelanzeige und Übersteuerungsmarke je Zug
+- Schnappschüsse über alle Kanäle, im Betrieb umschaltbar und überblendbar
+- Umschalten per MIDI-Programmwechsel oder OSC – vom Pult oder von Companion aus
+
+Bedienung, OSC-Adressen und Dateiformat: [docs/RACK.md](docs/RACK.md). An echter Hardware ist das Rack noch nicht geprüft.
 
 ## Systemvoraussetzungen
 
@@ -15,7 +28,7 @@ Fertige Dateien für macOS (Universal) und Windows (x64) hängen am jeweiligen [
 | Betriebssystem | macOS 11 oder Windows 10, jeweils 64 Bit | aktuelles macOS bzw. Windows 11 |
 | Prozessor | Apple Silicon oder Intel/AMD x64 mit SSE2 (Windows auf ARM wird nicht gebaut) | ab Apple M1 bzw. Intel Core i5 / AMD Ryzen 5 der letzten Jahre |
 | Arbeitsspeicher | 4 GB | 8 GB |
-| Host | DAW oder Live-Host mit VST3 oder AU – oder die Standalone-App | Live-Host mit festem Puffer (z. B. Gig Performer, Reaper, Ableton Live) |
+| Host | DAW oder Live-Host mit VST3 oder AU – oder die Standalone-App bzw. das Rack | Live-Host mit festem Puffer (z. B. Gig Performer, Reaper, Ableton Live) oder das Rack |
 | Kanäle | Mono oder Stereo, Ein- gleich Ausgang | – |
 | Abtastrate | 44,1–192 kHz | 48 kHz |
 
@@ -65,11 +78,15 @@ cmake --build build
 ctest --test-dir build --output-on-failure
 ```
 
-Ergebnisse liegen in `build/LZDefeedback_artefacts/Release/` (VST3, AU, Standalone).
+Ergebnisse liegen in `build/LZDefeedback_artefacts/Release/` (VST3, AU, Standalone) und `build/LZDefeedbackRack_artefacts/Release/` (Rack). Ohne Rack bauen: `-DLZDF_BUILD_RACK=OFF`.
 
 Release: Tag `v*` pushen – `.github/workflows/release.yml` baut auf macOS (Universal) und Windows, führt die Tests und `auval` aus und hängt die ZIPs ans Release.
 
 ## Tests
+
+Beide Testprogramme brauchen kein JUCE und keine Hardware; `ctest` führt sie aus.
+
+`tests/rack_test.cpp` prüft das Rack: Kette je Kanal (geschlossene Schleife durch den ganzen Zug, auch mit überbrücktem Glied), bitgleicher Durchgang im Ruhezustand, Pegel, klickfreie Stummschaltung, Pegelanzeige mit Übersteuerungsmarke, Summieren mehrerer Züge auf einen Ausgang, Schnappschüsse samt Überblendung und geänderter Kette, MIDI- und OSC-Zuordnung, gemeldete Latenz sowie die Rack-Datei (einschließlich fehlender Plugins).
 
 `tests/sim_test.cpp` simuliert eine geschlossene Schleife: Quelle → Mikrofon → Plugin → Lautsprecher mit Sättigung → Raum mit Resonanzen und 7 ms Laufzeit → Mikrofon. Geprüft wird bei 11,025 / 48 / 96 / 192 kHz:
 
