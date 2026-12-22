@@ -30,6 +30,9 @@ if(LZDF_BUILD_PLUGIN)
         PLUGIN_CODE Lzdf
         PRODUCT_NAME "LZ Defeedback"
         FORMATS VST3 AU Standalone
+        # Ohne diesen Text beendet macOS die Standalone-App beim ersten Zugriff auf den Eingang.
+        MICROPHONE_PERMISSION_ENABLED TRUE
+        MICROPHONE_PERMISSION_TEXT "LZ Defeedback braucht das Mikrofon bzw. den Eingang des Audiointerfaces."
         IS_SYNTH FALSE
         NEEDS_MIDI_INPUT FALSE
         NEEDS_MIDI_OUTPUT FALSE
