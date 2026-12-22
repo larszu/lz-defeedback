@@ -61,16 +61,18 @@ jobs:
         if: runner.os == 'macOS'
         run: |
           A=build/LZDefeedback_artefacts/Release
+          R=build/LZDefeedbackRack_artefacts/Release
           mkdir -p out
           # Ad-hoc signieren, damit Apple Silicon die Bundles lädt
-          for b in "$A/VST3/LZ Defeedback.vst3" "$A/AU/LZ Defeedback.component" "$A/Standalone/LZ Defeedback.app"; do
+          for b in "$A/VST3/LZ Defeedback.vst3" "$A/AU/LZ Defeedback.component" "$A/Standalone/LZ Defeedback.app" "$R/LZ Defeedback Rack.app"; do
             codesign --force --deep -s - "$b"
           done
           (cd "$A/VST3" && ditto -c -k --keepParent "LZ Defeedback.vst3" "$GITHUB_WORKSPACE/out/LZ-Defeedback-$VERSION-mac-VST3.zip")
           S="$(mktemp -d)/LZ Defeedback $VERSION"
           mkdir -p "$S"
-          cp -R "$A/VST3/LZ Defeedback.vst3" "$A/AU/LZ Defeedback.component" "$A/Standalone/LZ Defeedback.app" "$S/"
+          cp -R "$A/VST3/LZ Defeedback.vst3" "$A/AU/LZ Defeedback.component" "$A/Standalone/LZ Defeedback.app" "$R/LZ Defeedback Rack.app" "$S/"
           cp docs/INSTALL.md "$S/LIESMICH.md"
+          cp docs/RACK.md "$S/RACK.md"
           ditto -c -k --keepParent "$S" "out/LZ-Defeedback-$VERSION-mac-universal.zip"
           ls -la out
 
@@ -79,11 +81,14 @@ jobs:
         shell: pwsh
         run: |
           $A = "build/LZDefeedback_artefacts/Release"
+          $R = "build/LZDefeedbackRack_artefacts/Release"
           $P = "LZ Defeedback $env:VERSION"; New-Item -ItemType Directory -Force out, $P | Out-Null
           Compress-Archive -Path "$A/VST3/LZ Defeedback.vst3" -DestinationPath "out/LZ-Defeedback-$env:VERSION-win-x64-VST3.zip"
           Copy-Item -Recurse "$A/VST3/LZ Defeedback.vst3" $P
           Copy-Item "$A/Standalone/LZ Defeedback.exe" $P
+          Copy-Item "$R/LZ Defeedback Rack.exe" $P
           Copy-Item docs/INSTALL.md "$P/LIESMICH.md"
+          Copy-Item docs/RACK.md "$P/RACK.md"
           Compress-Archive -Path $P -DestinationPath "out/LZ-Defeedback-$env:VERSION-win-x64.zip"
           Get-ChildItem out
 

@@ -7,12 +7,18 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_OSX_DEPLOYMENT_TARGET "11.0" CACHE STRING "")
 
 option(LZDF_BUILD_PLUGIN "Build the JUCE plugin" ON)
+option(LZDF_BUILD_RACK "Build the standalone rack app" ON)
 
 # DSP core simulation tests (no JUCE)
 enable_testing()
 add_executable(sim_test tests/sim_test.cpp)
 target_include_directories(sim_test PRIVATE src)
 add_test(NAME sim_test COMMAND sim_test)
+
+# Rack core tests (no JUCE either): chain, levels, snapshots, MIDI/OSC, document
+add_executable(rack_test tests/rack_test.cpp)
+target_include_directories(rack_test PRIVATE src)
+add_test(NAME rack_test COMMAND rack_test)
 
 if(LZDF_BUILD_PLUGIN)
     add_subdirectory(external/JUCE)
@@ -49,6 +55,42 @@ if(LZDF_BUILD_PLUGIN)
         PRIVATE
             juce::juce_audio_utils
             juce::juce_dsp
+        PUBLIC
+            juce::juce_recommended_config_flags
+            juce::juce_recommended_lto_flags
+            juce::juce_recommended_warning_flags)
+endif()
+
+if(LZDF_BUILD_PLUGIN AND LZDF_BUILD_RACK)
+    # Standalone rack: one chain per channel, snapshots, MIDI/OSC
+    juce_add_gui_app(LZDefeedbackRack
+        COMPANY_NAME "Lars Zumpe Medienproduktion"
+        BUNDLE_ID "de.zumpelars.lzdefeedbackrack"
+        PRODUCT_NAME "LZ Defeedback Rack"
+        MICROPHONE_PERMISSION_ENABLED TRUE
+        MICROPHONE_PERMISSION_TEXT "LZ Defeedback Rack braucht das Mikrofon bzw. den Eingang des Audiointerfaces."
+        DOCUMENT_EXTENSIONS lzrack)
+
+    target_sources(LZDefeedbackRack PRIVATE src/app/Main.cpp)
+
+    target_include_directories(LZDefeedbackRack PRIVATE src)
+
+    target_compile_definitions(LZDefeedbackRack PUBLIC
+        JUCE_WEB_BROWSER=0
+        JUCE_USE_CURL=0
+        JUCE_DISPLAY_SPLASH_SCREEN=0
+        JUCE_PLUGINHOST_VST3=1
+        JUCE_PLUGINHOST_AU=1
+        JUCE_PLUGINHOST_LADSPA=0
+        JUCE_PLUGINHOST_LV2=0
+        JUCE_APPLICATION_NAME_STRING="LZ Defeedback Rack"
+        JUCE_APPLICATION_VERSION_STRING="${PROJECT_VERSION}")
+
+    target_link_libraries(LZDefeedbackRack
+        PRIVATE
+            juce::juce_audio_utils
+            juce::juce_dsp
+            juce::juce_osc
         PUBLIC
             juce::juce_recommended_config_flags
             juce::juce_recommended_lto_flags
