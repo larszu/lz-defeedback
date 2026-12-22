@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.22)
 
-project(LZDefeedback VERSION 0.1.0 LANGUAGES C CXX)
+project(LZDefeedback VERSION 0.2.0 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -30,6 +30,9 @@ if(LZDF_BUILD_PLUGIN)
         PLUGIN_CODE Lzdf
         PRODUCT_NAME "LZ Defeedback"
         FORMATS VST3 AU Standalone
+        # Ohne diesen Text beendet macOS die Standalone-App beim ersten Zugriff auf den Eingang.
+        MICROPHONE_PERMISSION_ENABLED TRUE
+        MICROPHONE_PERMISSION_TEXT "LZ Defeedback braucht das Mikrofon bzw. den Eingang des Audiointerfaces."
         IS_SYNTH FALSE
         NEEDS_MIDI_INPUT FALSE
         NEEDS_MIDI_OUTPUT FALSE

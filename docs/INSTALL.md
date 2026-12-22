@@ -9,15 +9,7 @@
 | `LZ Defeedback.app` (Standalone) | `/Programme` |
 | `LZ Defeedback Rack.app` (Rack) | `/Programme` |
 
-Die Dateien sind nicht notarisiert. Nach dem Kopieren einmal im Terminal freigeben:
-
-```bash
-xattr -dr com.apple.quarantine ~/Library/Audio/Plug-Ins/VST3/"LZ Defeedback.vst3" \
-  ~/Library/Audio/Plug-Ins/Components/"LZ Defeedback.component" /Applications/"LZ Defeedback.app" \
-  /Applications/"LZ Defeedback Rack.app"
-```
-
-Danach die DAW neu starten bzw. den Plugin-Scan neu anstoßen.
+Plugins und Apps sind mit Developer ID signiert und von Apple notarisiert. Nach dem Kopieren die DAW neu starten bzw. den Plugin-Scan neu anstoßen.
 
 ## Windows (10/11, 64 Bit)
 
@@ -27,7 +19,7 @@ Danach die DAW neu starten bzw. den Plugin-Scan neu anstoßen.
 | `LZ Defeedback.exe` (Standalone) | beliebig |
 | `LZ Defeedback Rack.exe` (Rack) | beliebig |
 
-Die Datei ist nicht signiert; SmartScreen fragt beim ersten Start nach („Weitere Informationen“ → „Trotzdem ausführen“).
+Die Windows-Dateien sind nicht signiert; SmartScreen fragt beim ersten Start nach („Weitere Informationen“ → „Trotzdem ausführen“).
 
 ## Standalone einrichten
 

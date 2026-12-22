@@ -59,14 +59,25 @@ jobs:
 
       - name: Paketieren (macOS)
         if: runner.os == 'macOS'
+        # Signierung: packaging/mac-signieren.sh und lz-lizenz/docs/signierung.md.
+        # Ohne diese Secrets wird ad hoc signiert, damit Apple Silicon die Bundles laedt.
+        env:
+          MAC_CERT_P12_BASE64: ${{ secrets.MAC_CERT_P12_BASE64 }}
+          MAC_CERT_PASSWORD: ${{ secrets.MAC_CERT_PASSWORD }}
+          APPLE_API_KEY_P8_BASE64: ${{ secrets.APPLE_API_KEY_P8_BASE64 }}
+          APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
         run: |
+          . packaging/mac-signieren.sh
           A=build/LZDefeedback_artefacts/Release
           R=build/LZDefeedbackRack_artefacts/Release
           mkdir -p out
-          # Ad-hoc signieren, damit Apple Silicon die Bundles lädt
-          for b in "$A/VST3/LZ Defeedback.vst3" "$A/AU/LZ Defeedback.component" "$A/Standalone/LZ Defeedback.app" "$R/LZ Defeedback Rack.app"; do
-            codesign --force --deep -s - "$b"
-          done
+          set -- "$A/VST3/LZ Defeedback.vst3" "$A/AU/LZ Defeedback.component" "$A/Standalone/LZ Defeedback.app" "$R/LZ Defeedback Rack.app"
+          for b in "$@"; do lz_signiere "$b" packaging/entitlements.mac.plist; done
+          # Alles in einem Zip einreichen, geheftet wird an die Bundles; gepackt wird danach.
+          E="$(mktemp -d)"; cp -R "$@" "$E/"
+          ditto -c -k "$E" "$E.zip"
+          lz_notarisiere "$E.zip" "$@"
           (cd "$A/VST3" && ditto -c -k --keepParent "LZ Defeedback.vst3" "$GITHUB_WORKSPACE/out/LZ-Defeedback-$VERSION-mac-VST3.zip")
           S="$(mktemp -d)/LZ Defeedback $VERSION"
           mkdir -p "$S"

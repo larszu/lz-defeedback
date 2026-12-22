@@ -14,4 +14,4 @@ Neu in dieser Ausgabe: **LZ Defeedback Rack** – ein eigenständiges Rack für 
 
 Installation und Mindestanforderungen: `LIESMICH.md` im Archiv bzw. README.
 
-**Stand:** in einer simulierten Rückkopplungsschleife geprüft (11,025–192 kHz), AU besteht `auval`, die Rack-Logik ist durch `tests/rack_test.cpp` abgedeckt. An echter Anlage mit Mikrofon, Interface und PA ist weder Plugin noch Rack getestet. Dateien sind nicht signiert/notarisiert.
+**Stand:** in einer simulierten Rückkopplungsschleife geprüft (11,025–192 kHz), AU besteht `auval`, die Rack-Logik ist durch `tests/rack_test.cpp` abgedeckt. An echter Anlage mit Mikrofon, Interface und PA ist weder Plugin noch Rack getestet. Die Mac-Dateien sind mit Developer ID signiert und von Apple notarisiert, die Windows-Dateien sind unsigniert.
