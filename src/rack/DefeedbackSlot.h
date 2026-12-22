@@ -135,7 +135,7 @@ public:
     {
         const auto r = range (index);
         const double v = r.min + (double) normalised * (r.max - r.min);
-        return index == notches ? std::lround (v) : v;
+        return index == notches ? (double) std::lround (v) : v;
     }
 
     static float toNormalised (int index, double real)

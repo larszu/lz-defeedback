@@ -5,7 +5,9 @@
 
 #include <cstdio>
 #include <cstring>
+#include <locale>
 #include <random>
+#include <stdexcept>
 #include <string>
 #include <vector>
 
@@ -331,10 +333,74 @@ void testSnapshots()
     // a changed chain must not take the rack down
     channel.removeSlot (1);
     channel.addSlot (std::make_unique<GainSlot> ("test:other"));
+    channel.processor (1)->setParameterValue (0, 0.75f); // something else sits there now
     const bool recalled = store.recall (quiet, rack, 0.0);
     check (recalled && near (channel.getOutputGainDb(), -10.0, 0.01),
            "recall with a changed chain keeps what still fits");
+    check (near (channel.processor (1)->parameterValue (0), 0.75, 1e-6),
+           "a different plugin in the slot keeps its own value");
     check (! store.recall (7, rack, 0.0), "an unknown snapshot number is refused");
+}
+
+// Reordering a chain: the engine can do it, the surface cannot yet (docs/ROADMAP.md).
+// Tested all the same, so the order is right the day a button is wired up.
+void testSlotOrder()
+{
+    std::printf ("order of the chain:\n");
+    RackEngine rack;
+    rack.prepare (fs, block);
+    const int c = rack.addChannel ("Mikrofon 1", 0, 0, 1);
+    auto& channel = rack.channel (c);
+    channel.addSlot (std::make_unique<GainSlot> ("test:a"));
+    channel.addSlot (std::make_unique<GainSlot> ("test:b"));
+    channel.addSlot (std::make_unique<GainSlot> ("test:c"));
+
+    channel.moveSlot (0, 2);
+    check (channel.processor (0)->identifier() == "test:b"
+               && channel.processor (1)->identifier() == "test:c"
+               && channel.processor (2)->identifier() == "test:a",
+           "a link moved to the back");
+    channel.moveSlot (2, 0);
+    check (channel.processor (0)->identifier() == "test:a"
+               && channel.processor (1)->identifier() == "test:b"
+               && channel.processor (2)->identifier() == "test:c",
+           "and back to the front again");
+
+    channel.processor (1)->setParameterValue (0, 0.25f);
+    channel.moveSlot (1, 0);
+    check (channel.processor (0)->identifier() == "test:b"
+               && near (channel.processor (0)->parameterValue (0), 0.25, 1e-6),
+           "a moved link keeps its values");
+
+    channel.moveSlot (-1, 0);
+    channel.moveSlot (0, 9);
+    check (channel.numSlots() == 3 && channel.processor (0)->identifier() == "test:b",
+           "a number out of range changes nothing");
+}
+
+// Deleting a snapshot must not leave the panel marking one that was never called up.
+void testSnapshotRemoval()
+{
+    std::printf ("deleting a snapshot:\n");
+    RackEngine rack;
+    setupRack (rack, false);
+    SnapshotStore store;
+    store.add ("Predigt", rack);
+    store.add ("Band", rack);
+    store.add ("Abendmahl", rack);
+
+    store.recall (2, rack, 0.0);
+    store.remove (0); // one above the active snapshot falls away
+    check (store.activeIndex() == 1 && store.valid (store.activeIndex())
+               && store.at (store.activeIndex()).name == "Abendmahl",
+           "deleting an earlier snapshot keeps the right one marked");
+
+    store.recall (0, rack, 0.0);
+    store.remove (0); // the active one itself
+    check (store.activeIndex() < 0, "deleting the active snapshot leaves nothing marked");
+
+    store.remove (5);
+    check (store.size() == 1, "an unknown number deletes nothing");
 }
 
 void testRemoteMapping()
@@ -542,6 +608,69 @@ void testDocument()
            "a foreign file is refused");
 }
 
+// The rack file travels between machines: a locale with a comma as the decimal mark must
+// not change a single number in it.
+void testLocaleIndependence()
+{
+    std::printf ("rack file in a comma locale:\n");
+    const char* candidates[] = { "de_DE.UTF-8", "de_DE", "German_Germany.1252", "de-DE" };
+    std::locale previous;
+    std::string used;
+    for (const char* name : candidates)
+    {
+        try
+        {
+            previous = std::locale::global (std::locale (name));
+            used = name;
+            break;
+        }
+        catch (const std::exception&)
+        {
+        }
+    }
+    if (used.empty())
+    {
+        std::printf ("    no comma locale on this machine, nothing to test\n");
+        return;
+    }
+    std::printf ("    locale: %s\n", used.c_str());
+
+    RackEngine rack;
+    const int c = setupRack (rack, false);
+    rack.channel (c).setInputGainDb (3.5, 0.0);
+    rack.channel (c).setOutputGainDb (-7.25, 0.0);
+    document::Settings settings;
+    settings.fadeSeconds = 1.5;
+    RemoteMap map;
+    SnapshotStore store;
+    store.add ("Predigt", rack);
+    const std::string text = document::toText (rack, store, map, settings);
+
+    RackEngine back;
+    back.prepare (fs, block);
+    SnapshotStore backStore;
+    RemoteMap backMap;
+    document::Settings backSettings;
+    const auto result = document::fromText (
+        text, back, backStore, backMap, backSettings,
+        [] (const std::string& id) -> std::unique_ptr<SlotProcessor>
+        {
+            if (id == DefeedbackSlot::kIdentifier)
+                return std::make_unique<DefeedbackSlot>();
+            return nullptr;
+        });
+
+    check (text.find (',') == std::string::npos, "no comma as a decimal mark in the file");
+    check (result.ok && back.numChannels() == 1 && near (back.channel (0).getInputGainDb(), 3.5, 1e-4)
+               && near (back.channel (0).getOutputGainDb(), -7.25, 1e-4),
+           "gains read back unchanged in a comma locale");
+    check (near (backSettings.fadeSeconds, 1.5, 1e-9), "fade time read back unchanged");
+    check (backStore.size() == 1 && near (backStore.at (0).channels[0].outputGainDb, -7.25, 1e-4),
+           "snapshot values read back unchanged");
+
+    std::locale::global (previous);
+}
+
 void testStateChunks()
 {
     std::printf ("plugin state in the document:\n");
@@ -576,12 +705,15 @@ int main()
     testTransparency();
     testLevelsAndMeters();
     testSummingAndRouting();
+    testSlotOrder();
     testSnapshots();
+    testSnapshotRemoval();
     testRemoteMapping();
     testRemoteActions();
     testLatencyReporting();
     testBase64();
     testDocument();
+    testLocaleIndependence();
     testStateChunks();
 
     std::printf (failures == 0 ? "\nALL PASSED\n" : "\n%d FAILURE(S)\n", failures);

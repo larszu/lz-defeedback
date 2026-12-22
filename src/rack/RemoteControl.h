@@ -243,21 +243,15 @@ inline bool applyAction (const RemoteAction& action, RackEngine& rack, SnapshotS
                          double fadeSeconds)
 {
     using Kind = RemoteAction::Kind;
-    switch (action.kind)
+    if (action.kind == Kind::none)
+        return false;
+    if (action.kind == Kind::panic)
     {
-        case Kind::none:
-            return false;
-
-        case Kind::panic:
-            rack.panic();
-            return true;
-
-        case Kind::recallSnapshot:
-            return snapshots.recall (action.snapshot, rack, fadeSeconds);
-
-        default:
-            break;
+        rack.panic();
+        return true;
     }
+    if (action.kind == Kind::recallSnapshot)
+        return snapshots.recall (action.snapshot, rack, fadeSeconds);
 
     auto* channel = rack.channelOrNull (action.channel);
     if (channel == nullptr)
