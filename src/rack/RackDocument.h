@@ -26,8 +26,9 @@ inline std::string encode (const std::string& raw)
     size_t i = 0;
     while (i + 2 < raw.size())
     {
-        const unsigned v = ((unsigned char) raw[i] << 16) | ((unsigned char) raw[i + 1] << 8)
-                           | (unsigned char) raw[i + 2];
+        const unsigned v = ((unsigned) (unsigned char) raw[i] << 16)
+                           | ((unsigned) (unsigned char) raw[i + 1] << 8)
+                           | (unsigned) (unsigned char) raw[i + 2];
         out += table[(v >> 18) & 63];
         out += table[(v >> 12) & 63];
         out += table[(v >> 6) & 63];
@@ -36,10 +37,10 @@ inline std::string encode (const std::string& raw)
     }
     if (i < raw.size())
     {
-        unsigned v = (unsigned char) raw[i] << 16;
+        unsigned v = (unsigned) (unsigned char) raw[i] << 16;
         const bool two = i + 1 < raw.size();
         if (two)
-            v |= (unsigned char) raw[i + 1] << 8;
+            v |= (unsigned) (unsigned char) raw[i + 1] << 8;
         out += table[(v >> 18) & 63];
         out += table[(v >> 12) & 63];
         out += two ? table[(v >> 6) & 63] : '=';

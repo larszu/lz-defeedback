@@ -95,8 +95,17 @@ public:
         if (! valid (index))
             return;
         snapshots.erase (snapshots.begin() + index);
-        if (active >= (int) snapshots.size())
+        // The running values belong to the snapshot that was recalled. If that one is deleted,
+        // nothing is active any more; if one above it goes, the active one only moves up by one.
+        // Without this the panel would mark a snapshot that was never called up.
+        if (index == active)
             active = -1;
+        else if (index < active)
+            --active;
+        if (index == target)
+            target = -1;
+        else if (index < target)
+            --target;
         fading = false;
     }
 
